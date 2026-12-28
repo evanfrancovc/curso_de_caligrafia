@@ -5,6 +5,7 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 ## Lo propio de este curso
 
 - Todo está en `index.html`. No usa cuentas ni guarda datos.
+- `NIVELES` tiene los ejercicios y `CAMINOS` las hojas sugeridas por curso, con el mismo nombre del ejercicio: si cambias un nombre, cámbialo en los dos. El camino es una propuesta propia, no del plan de estudios.
 - Las medidas van en milímetros. Después de un cambio revisa la impresión en carta y A4, al 100 %, y que no sobren páginas.
 - La letra Playwrite está en `fuentes/` con su licencia. No borres `LICENCIA-OFL.txt`.
 - Comprueba siempre ñ, tildes, ü, ¿ y ¡.
