@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curso de Caligrafía</title>
+<style>
+@font-face{font-family:"Playwrite";src:url("fuentes/playwrite-es-latin-400-normal.woff2") format("woff2")}
+body{font-family:system-ui,sans-serif;background:#f3f1ff;color:#221d3f;margin:0;padding:16px}
+.panel{max-width:760px;margin:0 auto 16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:2px solid #dad5f5;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+button{background:#5b45e0;color:#fff;border-color:#5b45e0;font-weight:700;margin-top:14px;cursor:pointer}
+a{color:#5b45e0}
+.tip{color:#6a6590;font-size:14px}
+#vista{overflow-x:auto}
+.hoja{background:#fff;margin:0 auto 16px;box-sizing:border-box;padding:12mm;box-shadow:0 2px 12px #0002;overflow:hidden;width:var(--w);height:var(--h)}
+.cab{display:flex;justify-content:space-between;font-size:12px;height:9mm;color:#444}
+.hoja svg{display:block}
+@media print{
+ body{background:#fff;padding:0}
+ .panel{display:none}
+ #vista{overflow:visible}
+ .hoja{margin:0;box-shadow:none;break-after:page}
+ .hoja:last-child{break-after:auto}
+}
+</style>
+<style id="papelcss"></style>
+</head>
+<body>
+<div class="panel">
+ <p><a href="/">← Todos los cursos</a></p>
+ <h1>✍️ Curso de Caligrafía</h1>
+ <label for="que">¿Qué quieres practicar?</label>
+ <select id="que"></select>
+ <div id="propio" hidden><label for="texto">Escribe tu texto (una línea por ejercicio)</label><textarea id="texto" rows="4" maxlength="600">Me gusta aprender.</textarea></div>
+ <label for="tam">Tamaño de la letra</label>
+ <select id="tam"><option value="6">Grande</option><option value="4.5" selected>Mediana</option><option value="3.5">Pequeña</option></select>
+ <label for="papel">Papel de tu impresora</label>
+ <select id="papel"><option value="carta" selected>Carta</option><option value="a4">A4</option></select>
+ <button type="button" id="imprimir">🖨️ Imprimir</button>
+ <p class="tip">Imprime al <b>100 %</b> (sin "ajustar a la página"). Primero mira el modelo, después repasa la línea gris y al final escribe tú.</p>
+</div>
+<div id="vista"></div>
+<script>
+const letras=s=>s.split(" ");
+// Cada ejercicio es una línea de modelo. Las letras sueltas se repiten hasta llenarla.
+const NIVELES={
+ "Nivel 1 · Letras redondas (a c d g o q)":{rep:true,l:letras("a c d g o q")},
+ "Nivel 1 · Letras altas (e l b h k f)":{rep:true,l:letras("e l b h k f")},
+ "Nivel 1 · Letras con punta (i u t j)":{rep:true,l:letras("i u t j")},
+ "Nivel 1 · Letras con puentes (n m ñ v x)":{rep:true,l:letras("n m ñ v x")},
+ "Nivel 1 · Más letras (r s p y z w)":{rep:true,l:letras("r s p y z w")},
+ "Nivel 1 · Vocales con tilde (á é í ó ú ü)":{rep:true,l:letras("á é í ó ú ü")},
+ "Nivel 2 · Palabras":{rep:true,l:["niño","montaña","árbol","canción","pingüino","jardín","lápiz","ventana","queso","guitarra"]},
+ "Nivel 3 · Frases, números y signos":{l:["El niño dibuja una montaña.","¿Dónde está mi lápiz azul?","¡Qué lindo día para jugar!","Mi canción empieza así.","0 1 2 3 4 5 6 7 8 9","12 + 7 = 19    20 - 5 = 15","Ana, Luis y Sol van al jardín."]},
+ "Nivel 4 · Textos cortos":{l:["Por la mañana salí al patio","y vi un pájaro pequeño.","Cantaba sobre la rama alta","mientras el sol subía despacio.","Después guardé silencio","para no asustarlo."]},
+ "Mi propio texto":{propio:true}
+};
+const PAPEL={carta:{w:215.9,h:279.4,size:"letter"},a4:{w:210,h:297,size:"A4"}},MARGEN=12,CAB=9;
+const $=id=>document.getElementById(id);
+for(const n in NIVELES)$("que").add(new Option(n,n));
+const lienzo=document.createElement("canvas").getContext("2d");
+// Ancho de un texto en milímetros cuando la letra mide "f" milímetros.
+const ancho=(t,f)=>{lienzo.font='100px "Playwrite"';return lienzo.measureText(t).width*f/100};
+function partir(t,f,max){
+ const out=[];let linea="";
+ for(let p of t.trim().split(/\s+/)){
+  const junto=linea?linea+" "+p:p;
+  if(ancho(junto,f)<=max){linea=junto;continue}
+  if(linea)out.push(linea);
+  while(ancho(p,f)>max){let i=p.length-1;while(i>1&&ancho(p.slice(0,i),f)>max)i--;out.push(p.slice(0,i));p=p.slice(i)}
+  linea=p;
+ }
+ if(linea)out.push(linea);return out;
+}
+function llenar(t,f,max){let s=t;while(ancho(s+"   "+t,f)<=max)s+="   "+t;return s}
+const NS="http://www.w3.org/2000/svg";
+function nodo(tag,attrs){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n}
+// Un renglón: cuatro líneas separadas por "x" milímetros (la altura de las letras pequeñas).
+function renglon(x,w,texto,color){
+ const alto=4*x,base=alto-1.2*x;
+ const s=nodo("svg",{width:w+"mm",height:alto+"mm",viewBox:`0 0 ${w} ${alto}`,"class":"renglon"});
+ [[base-2*x,"#8fb4e8",.2,""],[base-x,"#8fb4e8",.2,"1.5 1.5"],[base,"#d9534f",.35,""],[base+x,"#8fb4e8",.2,""]].forEach(([y,c,g,d])=>s.append(nodo("line",{x1:0,x2:w,y1:y,y2:y,stroke:c,"stroke-width":g,"stroke-dasharray":d})));
+ if(texto){const t=nodo("text",{x:1,y:base,"font-family":"Playwrite","font-size":2*x,fill:color,"xml:space":"preserve"});t.style.whiteSpace="pre";t.textContent=texto;s.append(t)}
+ return s;
+}
+function dibujar(){
+ const nivel=NIVELES[$("que").value],x=+$("tam").value,p=PAPEL[$("papel").value];
+ $("propio").hidden=!nivel.propio;
+ $("papelcss").textContent=`@page{size:${p.size};margin:0}`;
+ const w=p.w-2*MARGEN-1,f=2*x,max=w-3;
+ const lineas=nivel.propio?$("texto").value.split("\n").filter(l=>l.trim()).flatMap(l=>partir(l,f,max)):nivel.l.map(t=>nivel.rep?llenar(t,f,max):t).flatMap(t=>nivel.rep?[t]:partir(t,f,max));
+ // Cada ejercicio: modelo oscuro, línea gris para repasar y renglones vacíos.
+ const porHoja=Math.floor((p.h-2*MARGEN-CAB-2)/(4*x));
+ const filas=Math.min(4,porHoja);
+ const porPagina=Math.floor(porHoja/filas);
+ // Los renglones que sobran se reparten como espacio libre para escribir.
+ const extra=porHoja-porPagina*filas;
+ $("vista").replaceChildren();
+ for(let i=0;i<lineas.length;i+=porPagina){
+  const h=document.createElement("div");h.className="hoja";h.style.setProperty("--w",p.w+"mm");h.style.setProperty("--h",(p.h-.5)+"mm");
+  const cab=document.createElement("div");cab.className="cab";
+  cab.append(Object.assign(document.createElement("span"),{textContent:"Nombre: ______________________"}),Object.assign(document.createElement("span"),{textContent:"Fecha: ______________"}));
+  h.append(cab);
+  lineas.slice(i,i+porPagina).forEach(t=>{h.append(renglon(x,w,t,"#111"),renglon(x,w,t,"#bbb"));for(let k=2;k<filas;k++)h.append(renglon(x,w))});
+  for(let k=0;k<extra;k++)h.append(renglon(x,w));
+  $("vista").append(h);
+ }
+ if(!lineas.length)$("vista").textContent="Escribe un texto para ver tu hoja.";
+}
+["que","tam","papel"].forEach(id=>$(id).addEventListener("change",dibujar));
+$("texto").addEventListener("input",dibujar);
+$("imprimir").addEventListener("click",()=>window.print());
+// Se dibuja cuando la letra ya está cargada, para medir bien.
+document.fonts.load('20px "Playwrite"').then(dibujar,dibujar);
+</script>
+</body>
+</html>
