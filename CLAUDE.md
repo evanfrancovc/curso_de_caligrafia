@@ -1,6 +1,6 @@
 # Curso de Caligrafía: guía para agentes
 
-Las reglas completas están en el `CLAUDE.md` del repositorio de la página principal (`<usuario>.github.io`, del mismo dueño que este). **Léelo antes de cambiar algo.** La hoja de ruta está en `curso_de_ingles/HOJA_DE_RUTA.md`.
+Las reglas completas están en el `CLAUDE.md` del repositorio de la página principal (`<usuario>.github.io`, del mismo dueño que este). **Léelo antes de cambiar algo.** La hoja de ruta (`HOJA_DE_RUTA.md`) y el traspaso (`docs/TRASPASO.md`) están en ese mismo repositorio.
 
 ## Lo propio de este curso
 
