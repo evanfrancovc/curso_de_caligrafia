@@ -26,6 +26,15 @@ a{color:#5b45e0}
  .hoja{margin:0;box-shadow:none;break-after:page}
  .hoja:last-child{break-after:auto}
 }
+.lec{background:#fff;border:2px solid #dad5f5;border-radius:10px;padding:4px 14px 12px;margin-top:14px}
+.lec h2{font-size:1.15rem;margin:14px 0 4px}.lec h3{font-size:1rem;margin:14px 0 4px}.lec p{margin:6px 0}.lec li{margin:6px 0}.lec ul{padding-left:20px;margin:4px 0}
+.lec summary{cursor:pointer;font-weight:700;padding:10px 0}.lec a{display:inline-block;padding:6px 0}
+.letras{display:flex;flex-wrap:wrap;gap:6px}.letras button{width:auto;min-width:44px;margin:0;padding:4px 10px;background:#fff;color:#221d3f;border-color:#dad5f5;font:20px/1.8 "Playwrite"}
+.letras button[aria-pressed=true]{border-color:#5b45e0;background:#ece9ff}
+.trazo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}.trazo>svg{width:220px;max-width:100%;border:1px solid #dad5f5;border-radius:10px}.trazo>div{flex:1;min-width:200px}
+.papeles{display:flex;gap:16px;flex-wrap:wrap}.papeles figure{margin:6px 0;text-align:center;font-size:14px}
+label.marca{display:flex;gap:10px;align-items:center}label.marca input{width:22px;height:22px}
+.guia{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.guia div{font-size:11px;line-height:1.3}.guia svg{height:36mm;display:block}
 /* Alto para tocarlo con el dedo */
 a[href="/"]{display:inline-block;padding:12px 0}
 </style>
@@ -42,6 +51,24 @@ a[href="/"]{display:inline-block;padding:12px 0}
   <div class="dos"><button type="button" id="antes">← Hoja anterior</button><button type="button" id="despues">Hoja siguiente →</button></div>
   <p class="tip">Haz una hoja por día, sin apuro. Si una te cuesta, repítela. Es una sugerencia: abajo puedes cambiar todo. Esta página no guarda en qué hoja vas: anota el número en tu cuaderno.</p>
  </div>
+ <section class="lec" aria-labelledby="tlec">
+  <h2 id="tlec">📘 Aprende antes de escribir</h2>
+  <details id="postura"><summary>🪑 Cómo sentarte y tomar el lápiz</summary>
+   <h3>Tu cuerpo</h3>
+   <ul><li>Los dos pies apoyados en el piso y la espalda recta, tocando el respaldo.</li><li>La mesa, más o menos a la altura de tus codos.</li><li>Los ojos, a unos 20 o 25 cm del papel: un poco más que una mano abierta.</li><li>La otra mano sujeta la hoja.</li></ul>
+   <h3>Tu lápiz</h3>
+   <ul><li>Tómalo con tres dedos: el pulgar y el índice lo sujetan, y descansa sobre el dedo medio.</li><li>Agárralo a un dedo de distancia de la punta. Si eres zurdo o zurda, un poco más atrás, para ver lo que escribes.</li><li>Sin apretar. Si la hoja de atrás queda marcada o te duele la mano, afloja y descansa.</li></ul>
+   <h3>Tu hoja, un poco inclinada</h3>
+   <div class="papeles" id="papeles"></div>
+   <h3>Tus líneas</h3>
+   <div id="lineas"></div>
+   <p>La <b>línea roja</b> es el piso: ahí descansan las letras. La <b>punteada</b> es el techo de la a. Las altas, como la l, llegan a la <b>línea de arriba</b>. Las que bajan, como la p, llegan a la <b>línea de abajo</b>.</p>
+   <p class="tip">Si escribir te duele a menudo, o cuesta mucho leer tu letra aunque practiques, cuéntaselo a tu papá, a tu mamá o a tu profe.</p>
+  </details>
+  <div id="leccion"></div>
+  <details><summary>🔗 Para profundizar</summary><div id="enlaces"></div><p class="tip">Son páginas de otros sitios, gratuitas. Ábrelas con un adulto la primera vez.</p></details>
+ </section>
+ <h2>✏️ Ahora practica</h2>
  <label for="que">¿Qué quieres practicar?</label>
  <select id="que"></select>
  <div id="propio" hidden><label for="texto">Escribe tu texto (una línea por ejercicio)</label><textarea id="texto" rows="4" maxlength="600">Me gusta aprender.</textarea></div>
@@ -49,10 +76,12 @@ a[href="/"]{display:inline-block;padding:12px 0}
  <select id="tam"><option value="6">Grande</option><option value="4.5" selected>Mediana</option><option value="3.5">Pequeña</option></select>
  <label for="papel">Papel de tu impresora</label>
  <select id="papel"><option value="carta" selected>Carta</option><option value="a4">A4</option></select>
+ <label class="marca"><input type="checkbox" id="guia"> Agregar una hoja con los trazos de cada letra</label>
  <button type="button" id="imprimir">🖨️ Imprimir</button>
  <p class="tip">Imprime al <b>100 %</b> (sin "ajustar a la página"). Primero mira el modelo, después repasa la línea gris y al final escribe tú.</p>
 </main>
 <div id="vista" role="region" aria-label="Hojas para imprimir" tabindex="0"></div>
+<script src="trazos.js"></script>
 <script>
 const letras=s=>s.split(" ");
 // Cada ejercicio es una línea de modelo. Las letras sueltas se repiten hasta llenarla.
@@ -116,6 +145,87 @@ function renglon(x,w,texto,color){
  if(texto){const t=nodo("text",{x:1,y:base,"font-family":"Playwrite","font-size":2*x,fill:color,"xml:space":"preserve"});t.style.whiteSpace="pre";t.textContent=texto;s.append(t)}
  return s;
 }
+// ===== Lección y trazos =====
+const COLORES=["#c62828","#1565c0","#2e7d32","#8e4a00"];
+const puntos=t=>t.trim().split(/\s+/).map(q=>q.split(",").map(Number));
+// Curva suave que pasa por todos los puntos.
+function curva(a){
+ let d="";
+ for(let i=0;i<a.length-1;i++){const p0=a[i-1]||a[i],p1=a[i],p2=a[i+1],p3=a[i+2]||p2;d+=`C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
+ return d;
+}
+// Cada trazo (hasta levantar el lápiz) es un camino; el primer punto es donde empieza.
+const caminos=l=>TRAZOS[l].split(";").map(t=>{
+ const partes=t.split("|").map(puntos),[x,y]=partes[0][0];let d=`M${x},${y}`;
+ partes.forEach((a,i)=>{d+=(i?`L${a[0][0]},${a[0][1]}`:"")+curva(a)});
+ return{x,y,d,punto:partes.length===1&&partes[0].length===1};
+});
+// Dibujo de una letra: forma gris, trazos de colores y el número donde empieza cada uno.
+function dibujoLetra(l){
+ const cs=caminos(l),s=nodo("svg",{viewBox:"20 80 620 760",role:"img"});
+ s.setAttribute("aria-label",`Cómo se traza ${l}: ${cs.length===1?"un trazo":cs.length+" trazos"}`);
+ [[200,"#8fb4e8",""],[400,"#8fb4e8","14 14"],[600,"#d9534f",""],[800,"#8fb4e8",""]].forEach(([y,c,g])=>s.append(nodo("line",{x1:20,x2:640,y1:y,y2:y,stroke:c,"stroke-width":3,"stroke-dasharray":g})));
+ const linea=(c,color,w)=>c.punto?nodo("circle",{cx:c.x,cy:c.y,r:w*.6,fill:color}):nodo("path",{d:c.d,fill:"none",stroke:color,"stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round"});
+ cs.forEach(c=>s.append(linea(c,"#d5d5d5",34)));
+ const trazos=cs.map((c,i)=>{const n=linea(c,COLORES[i%4],12);s.append(n);return n});
+ // Flecha pequeña: hacia dónde sale el lápiz.
+ cs.forEach((c,i)=>{if(c.punto)return;const n=trazos[i],a=n.getPointAtLength(70),b=n.getPointAtLength(86),g=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;s.append(nodo("path",{d:"M-16,-20L20,0L-16,20Z",fill:COLORES[i%4],transform:`translate(${b.x} ${b.y}) rotate(${g})`}))});
+ // Si dos trazos empiezan juntos, los números se ponen uno al lado del otro.
+ const puestos=[];
+ cs.forEach((c,i)=>{let x=c.x-34,y=c.y-26;while(puestos.some(q=>Math.hypot(q[0]-x,q[1]-y)<50))x+=52;puestos.push([x,y]);
+  s.append(nodo("circle",{cx:x,cy:y,r:24,fill:"#fff",stroke:COLORES[i%4],"stroke-width":4}));const t=nodo("text",{x,y:y+12,"text-anchor":"middle","font-size":34,"font-weight":700,"font-family":"system-ui,sans-serif",fill:COLORES[i%4]});t.textContent=i+1;s.append(t)});
+ return{svg:s,trazos,cs};
+}
+let turno=0;
+async function animar(d){
+ const mio=++turno;
+ d.trazos.forEach(n=>n.style.visibility="hidden");
+ const lapiz=nodo("circle",{r:20,fill:"#221d3f"});d.svg.append(lapiz);
+ for(let i=0;i<d.trazos.length;i++){
+  const n=d.trazos[i],c=d.cs[i],largo=c.punto?0:n.getTotalLength(),dura=Math.max(350,largo*1.6);
+  const t0=performance.now();n.style.visibility="visible";
+  await new Promise(fin=>{const paso=t=>{
+   if(mio!==turno||!d.svg.isConnected)return fin();
+   const k=Math.min(1,Math.max(0,(t-t0)/dura)),q=c.punto?c:n.getPointAtLength(largo*k);
+   if(!c.punto){n.style.strokeDasharray=largo+" "+largo;n.style.strokeDashoffset=largo*(1-k)}
+   lapiz.setAttribute("cx",q.x);lapiz.setAttribute("cy",q.y);
+   k<1?requestAnimationFrame(paso):setTimeout(fin,250)};requestAnimationFrame(paso)});
+ }
+ lapiz.remove();
+ d.trazos.forEach(n=>{n.style.visibility="";n.style.strokeDasharray="";n.style.strokeDashoffset=""});
+}
+const crear=(tag,props,...hijos)=>{const n=Object.assign(document.createElement(tag),props||{});n.append(...hijos);return n};
+const TODAS=Object.keys(PISTAS);
+// Letras de la hoja elegida. En las hojas de un solo grupo, solo las suyas.
+function letrasDe(que){
+ const n=NIVELES[que];if(n.propio)return TODAS;
+ const usadas=new Set(n.l.join(""));return TODAS.filter(l=>usadas.has(l));
+}
+function ponerLeccion(){
+ const que=$("que").value,L=LECCIONES[que],ls=letrasDe(que),caja=crear("div",{className:"letras"}),trazo=crear("div",{className:"trazo"});
+ const elegir=l=>{
+  turno++;
+  [...caja.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===l));
+  const d=dibujoLetra(l),n=d.cs.length;
+  trazo.replaceChildren(d.svg,crear("div",{},crear("p",{},crear("b",{textContent:n===1?"Se hace sin levantar el lápiz. ":`Son ${n} trazos: sigue los números. `}),PISTAS[l]),crear("button",{type:"button",textContent:"▶ Ver cómo se traza",onclick:()=>animar(d)})));
+ };
+ ls.forEach(l=>{const b=crear("button",{type:"button",textContent:l,onclick:()=>elegir(l)});b.setAttribute("aria-label","Ver trazo de "+l);caja.append(b)});
+ $("leccion").replaceChildren(crear("h3",{textContent:que}),...L.e.map(x=>crear("p",{textContent:x})),
+  crear("h3",{textContent:"Paso a paso"}),crear("p",{textContent:"Toca una letra. El número marca dónde empieza cada trazo y la flecha, hacia dónde sale. Síguela primero con el dedo."}),caja,trazo,
+  crear("h3",{textContent:"Errores comunes"}),crear("ul",{},...L.x.map(([m,b])=>crear("li",{},crear("b",{textContent:m+" "}),b))),
+  crear("p",{className:"tip",textContent:"Hay más de una forma correcta de trazar. Si tu profe te enseñó otra, sigue la suya."}));
+ elegir(ls[0]);
+}
+// Hoja extra con los trazos numerados. Entran 15 letras por hoja.
+function hojasGuia(p){
+ const ls=letrasDe($("que").value),out=[];
+ for(let i=0;i<ls.length;i+=15){
+  const h=crear("div",{className:"hoja"});h.style.setProperty("--w",p.w+"mm");h.style.setProperty("--h",(p.h-.5)+"mm");
+  h.append(crear("div",{className:"cab"},crear("span",{textContent:"Guía de trazos: sigue los números y las flechas"})),crear("div",{className:"guia"},...ls.slice(i,i+15).map(l=>crear("div",{},dibujoLetra(l).svg,PISTAS[l]))));
+  out.push(h);
+ }
+ return out;
+}
 function dibujar(){
  const nivel=NIVELES[$("que").value],x=+$("tam").value,p=PAPEL[$("papel").value];
  $("propio").hidden=!nivel.propio;
@@ -128,7 +238,7 @@ function dibujar(){
  const porPagina=Math.floor(porHoja/filas);
  // Los renglones que sobran se reparten como espacio libre para escribir.
  const extra=porHoja-porPagina*filas;
- $("vista").replaceChildren();
+ $("vista").replaceChildren(...($("guia").checked&&lineas.length?hojasGuia(p):[]));
  for(let i=0;i<lineas.length;i+=porPagina){
   const h=document.createElement("div");h.className="hoja";h.style.setProperty("--w",p.w+"mm");h.style.setProperty("--h",(p.h-.5)+"mm");
   const cab=document.createElement("div");cab.className="cab";
@@ -149,16 +259,28 @@ function sugerir(){
  $("que").value=que;$("tam").value=tam;
  $("sugerida").replaceChildren(Object.assign(document.createElement("b"),{textContent:`Hoja sugerida ${paso+1} de ${c.length}: ${que}. `}),porque);
  $("antes").disabled=paso===0;$("despues").disabled=paso===c.length-1;
- dibujar();
+ dibujar();ponerLeccion();
 }
 $("curso").addEventListener("change",()=>{paso=0;sugerir()});
 $("antes").addEventListener("click",()=>{paso--;sugerir()});
 $("despues").addEventListener("click",()=>{paso++;sugerir()});
-["que","tam","papel"].forEach(id=>$(id).addEventListener("change",dibujar));
+["que","tam","papel","guia"].forEach(id=>$(id).addEventListener("change",dibujar));
+$("que").addEventListener("change",ponerLeccion);
+// Dibujos fijos: inclinación de la hoja y las cuatro líneas.
+[["Mano derecha",-20],["Mano izquierda",25]].forEach(([t,g])=>{
+ const s=nodo("svg",{viewBox:"0 0 140 130",width:140,height:130,"aria-hidden":"true"}),h=nodo("g",{transform:`rotate(${g} 70 62)`});
+ h.append(nodo("rect",{x:38,y:20,width:64,height:84,fill:"#fff",stroke:"#5b45e0","stroke-width":2}));
+ for(let y=36;y<100;y+=12)h.append(nodo("line",{x1:45,x2:95,y1:y,y2:y,stroke:"#8fb4e8","stroke-width":2}));
+ s.append(h,nodo("line",{x1:5,x2:135,y1:126,y2:126,stroke:"#221d3f","stroke-width":4}));
+ $("papeles").append(crear("figure",{},s,crear("figcaption",{textContent:t+(g<0?": gírala hacia la izquierda":": gírala hacia la derecha")})));
+});
+{const r=renglon(5,90,"a l p","#111");r.style.maxWidth="100%";$("lineas").append(r)}
+ENLACES.forEach(([t,u])=>$("enlaces").append(crear("div",{},crear("a",{href:u,target:"_blank",rel:"noopener",textContent:t+" ↗"}))));
 $("texto").addEventListener("input",dibujar);
 $("imprimir").addEventListener("click",()=>window.print());
 // Se dibuja cuando la letra ya está cargada, para medir bien.
 document.fonts.load('20px "Playwrite"').then(dibujar,dibujar);
+ponerLeccion();
 </script>
 </body>
 </html>
