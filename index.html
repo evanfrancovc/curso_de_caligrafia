@@ -12,6 +12,8 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:2px solid #dad5f5;background:#fff;color:inherit;width:100%;box-sizing:border-box}
 button{background:#5b45e0;color:#fff;border-color:#5b45e0;font-weight:700;margin-top:14px;cursor:pointer}
 a{color:#5b45e0}
+.camino{background:#fff;border:2px solid #dad5f5;border-radius:10px;padding:2px 12px;margin-top:12px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dos button{margin:0}.dos button:disabled{opacity:.4;cursor:default}
 .tip{color:#6a6590;font-size:14px}
 #vista{overflow-x:auto}#vista:empty{display:none}
 .hoja{background:#fff;margin:0 auto 16px;box-sizing:border-box;padding:12mm;box-shadow:0 2px 12px #0002;overflow:hidden;width:var(--w);height:var(--h)}
@@ -33,6 +35,13 @@ a[href="/"]{display:inline-block;padding:12px 0}
 <main class="panel">
  <p><a href="/">← Todos los cursos</a></p>
  <h1>✍️ Curso de Caligrafía</h1>
+ <label for="curso">¿En qué curso estás?</label>
+ <select id="curso"><option value="">Prefiero elegir yo</option><option value="5p">5.º de primaria</option><option value="6p">6.º de primaria</option><option value="1s">1.º de secundaria</option><option value="2s">2.º de secundaria</option></select>
+ <div id="camino" class="camino" hidden>
+  <p id="sugerida" role="status"></p>
+  <div class="dos"><button type="button" id="antes">← Hoja anterior</button><button type="button" id="despues">Hoja siguiente →</button></div>
+  <p class="tip">Haz una hoja por día, sin apuro. Si una te cuesta, repítela. Es una sugerencia: abajo puedes cambiar todo. Esta página no guarda en qué hoja vas: anota el número en tu cuaderno.</p>
+ </div>
  <label for="que">¿Qué quieres practicar?</label>
  <select id="que"></select>
  <div id="propio" hidden><label for="texto">Escribe tu texto (una línea por ejercicio)</label><textarea id="texto" rows="4" maxlength="600">Me gusta aprender.</textarea></div>
@@ -54,11 +63,31 @@ const NIVELES={
  "Nivel 1 · Letras con puentes (n m ñ v x)":{rep:true,l:letras("n m ñ v x")},
  "Nivel 1 · Más letras (r s p y z w)":{rep:true,l:letras("r s p y z w")},
  "Nivel 1 · Vocales con tilde (á é í ó ú ü)":{rep:true,l:letras("á é í ó ú ü")},
+ "Nivel 1 · Mayúsculas (A a I)":{rep:true,l:letras("A B C D E F G H I")},
+ "Nivel 1 · Mayúsculas (J a Q)":{rep:true,l:letras("J K L M N Ñ O P Q")},
+ "Nivel 1 · Mayúsculas (R a Z)":{rep:true,l:letras("R S T U V W X Y Z")},
+ "Nivel 2 · Unir letras":{rep:true,l:["al el il ol ul","ma me mi mo mu","br bra bre bri","ola ova oro","que qui gue gui","güe güi ción"]},
  "Nivel 2 · Palabras":{rep:true,l:["niño","montaña","árbol","canción","pingüino","jardín","lápiz","ventana","queso","guitarra"]},
+ "Nivel 2 · Palabras con ñ, ll, rr y ch":{rep:true,l:["año","señal","lluvia","llama","perro","tierra","chocolate","noche"]},
+ "Nivel 2 · Lugares de Bolivia":{rep:true,l:["Bolivia","La Paz","Sucre","Potosí","Oruro","Tarija","Beni","Pando","Cochabamba","Santa Cruz"]},
  "Nivel 3 · Frases, números y signos":{l:["El niño dibuja una montaña.","¿Dónde está mi lápiz azul?","¡Qué lindo día para jugar!","Mi canción empieza así.","0 1 2 3 4 5 6 7 8 9","12 + 7 = 19    20 - 5 = 15","Ana, Luis y Sol van al jardín."]},
+ "Nivel 3 · Preguntas y exclamaciones":{l:["¿Cómo te fue hoy?","¿Qué hora es?","¿Quién llegó primero?","¡Cuánta lluvia!","¡Lo logré, qué alegría!","¿Vienes? ¡Claro que sí!"]},
+ "Nivel 3 · Fechas y cantidades":{l:["Hoy es lunes 3 de mayo.","Son las 8:45 de la mañana.","Compré 12 panes por 6 Bs.","La mesa mide 1,50 metros.","6 de agosto de 1825","25 % de 200 = 50"]},
+ "Nivel 4 · Una nota":{l:["Querida abuela:","¿Cómo estás? Yo estoy bien.","Ayer sembré una semilla","y mañana la voy a regar.","Te contaré cuando crezca.","¡Un abrazo grande!"]},
+ "Nivel 4 · El camino del agua":{l:["El sol calienta el agua","del lago y la vuelve vapor.","El vapor sube, se enfría","y forma las nubes.","Después cae la lluvia","y el agua regresa al lago."]},
+ "Nivel 4 · Apuntes rápidos":{l:["Tema: la célula.","Es la parte más pequeña","de un ser vivo. Unos tienen una","y otros tienen muchísimas.","Tarea: dibujar una célula","con sus partes. Es para el jueves."]},
  "Nivel 4 · Textos cortos":{l:["Por la mañana salí al patio","y vi un pájaro pequeño.","Cantaba sobre la rama alta","mientras el sol subía despacio.","Después guardé silencio","para no asustarlo."]},
  "Mi propio texto":{propio:true}
 };
+// Camino sugerido por curso: [ejercicio, tamaño, para qué sirve]. Es una propuesta propia: no viene del plan de estudios.
+const G="6",M="4.5",P="3.5";
+const CAMINOS={
+ "5p":[["Nivel 1 · Letras redondas (a c d g o q)",G,"Empieza y termina bien cada letra."],["Nivel 1 · Letras altas (e l b h k f)",G,"Que todas lleguen a la línea de arriba."],["Nivel 1 · Letras con punta (i u t j)",G,"No olvides los puntos y la rayita de la t."],["Nivel 1 · Letras con puentes (n m ñ v x)",G,"Que la ñ no parezca n."],["Nivel 1 · Más letras (r s p y z w)",G,"Son las más distintas: ve despacio."],["Nivel 1 · Vocales con tilde (á é í ó ú ü)",M,"La tilde va corta y sobre la letra."],["Nivel 1 · Mayúsculas (A a I)",G,"La mayúscula ocupa el doble que la a."],["Nivel 1 · Mayúsculas (J a Q)",G,"Sigue con las mayúsculas."],["Nivel 1 · Mayúsculas (R a Z)",G,"Las últimas mayúsculas."],["Nivel 2 · Unir letras",M,"No levantes el lápiz entre letras."],["Nivel 2 · Palabras",M,"Deja el mismo espacio entre las letras."],["Nivel 3 · Frases, números y signos",M,"Tus primeras frases completas."]],
+ "6p":[["Nivel 1 · Letras redondas (a c d g o q)",M,"Un repaso corto de la base."],["Nivel 1 · Letras con puentes (n m ñ v x)",M,"Que n, m y ñ no se confundan."],["Nivel 1 · Vocales con tilde (á é í ó ú ü)",M,"Repasa las tildes y la ü."],["Nivel 2 · Unir letras",M,"No levantes el lápiz entre letras."],["Nivel 2 · Palabras",M,"Cuida el espacio entre letras."],["Nivel 2 · Palabras con ñ, ll, rr y ch",M,"Letras dobles, del mismo tamaño."],["Nivel 2 · Lugares de Bolivia",M,"Usa mayúscula en los nombres."],["Nivel 3 · Frases, números y signos",M,"Todo sobre la línea roja."],["Nivel 3 · Preguntas y exclamaciones",M,"Abre y cierra los signos."],["Nivel 4 · Una nota",M,"Un texto que podrías enviar."]],
+ "1s":[["Nivel 2 · Unir letras",M,"Calienta la mano."],["Nivel 2 · Palabras con ñ, ll, rr y ch",M,"Letras dobles, del mismo tamaño."],["Nivel 2 · Lugares de Bolivia",P,"Ahora, con letra más pequeña."],["Nivel 3 · Frases, números y signos",P,"La letra pequeña también debe leerse bien."],["Nivel 3 · Preguntas y exclamaciones",P,"Abre y cierra los signos."],["Nivel 3 · Fechas y cantidades",P,"Números claros, como en tus tareas."],["Nivel 4 · Una nota",P,"Un texto que podrías enviar."],["Nivel 4 · El camino del agua",P,"Copia un texto de estudio."]],
+ "2s":[["Nivel 3 · Frases, números y signos",P,"Mira qué letras te cuestan y repásalas en el Nivel 1."],["Nivel 3 · Fechas y cantidades",P,"Números claros, como en tus tareas."],["Nivel 4 · Textos cortos",P,"Primero claro, después más rápido."],["Nivel 4 · El camino del agua",P,"Escríbelo dos veces: lento y a tu ritmo."],["Nivel 4 · Apuntes rápidos",P,"Rápido, pero que otra persona pueda leerlo."],["Mi propio texto",P,"Copia un párrafo de tu cuaderno."]]
+};
+let paso=0;
 const PAPEL={carta:{w:215.9,h:279.4,size:"letter"},a4:{w:210,h:297,size:"A4"}},MARGEN=12,CAB=9;
 const $=id=>document.getElementById(id);
 for(const n in NIVELES)$("que").add(new Option(n,n));
@@ -111,6 +140,20 @@ function dibujar(){
  }
  if(!lineas.length)$("vista").textContent="Escribe un texto para ver tu hoja.";
 }
+// Pone la hoja sugerida en los controles de abajo; el alumno puede cambiarla.
+function sugerir(){
+ const c=CAMINOS[$("curso").value];
+ $("camino").hidden=!c;
+ if(!c)return;
+ const [que,tam,porque]=c[paso];
+ $("que").value=que;$("tam").value=tam;
+ $("sugerida").replaceChildren(Object.assign(document.createElement("b"),{textContent:`Hoja sugerida ${paso+1} de ${c.length}: ${que}. `}),porque);
+ $("antes").disabled=paso===0;$("despues").disabled=paso===c.length-1;
+ dibujar();
+}
+$("curso").addEventListener("change",()=>{paso=0;sugerir()});
+$("antes").addEventListener("click",()=>{paso--;sugerir()});
+$("despues").addEventListener("click",()=>{paso++;sugerir()});
 ["que","tam","papel"].forEach(id=>$(id).addEventListener("change",dibujar));
 $("texto").addEventListener("input",dibujar);
 $("imprimir").addEventListener("click",()=>window.print());
