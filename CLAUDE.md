@@ -4,8 +4,9 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 
 ## Lo propio de este curso
 
-- Todo está en `index.html`. No usa cuentas ni guarda datos.
+- La página está en `index.html`. `trazos.js` tiene el trazo de cada letra, su pista, la lección de cada ejercicio y los enlaces. No usa cuentas ni guarda datos.
 - `NIVELES` tiene los ejercicios y `CAMINOS` las hojas sugeridas por curso, con el mismo nombre del ejercicio: si cambias un nombre, cámbialo en los dos. El camino es una propuesta propia, no del plan de estudios.
+- Si agregas un ejercicio en `NIVELES`, agrega su lección en `LECCIONES` con el mismo nombre. Los trazos se dibujan sobre la forma de Playwrite: si cambias uno, compáralo con la letra.
 - Las medidas van en milímetros. Después de un cambio revisa la impresión en carta y A4, al 100 %, y que no sobren páginas.
 - La letra Playwrite está en `fuentes/` con su licencia. No borres `LICENCIA-OFL.txt`.
 - Comprueba siempre ñ, tildes, ü, ¿ y ¡.
