@@ -13,7 +13,7 @@ select,textarea,button{font:inherit;padding:10px;border-radius:10px;border:2px s
 button{background:#5b45e0;color:#fff;border-color:#5b45e0;font-weight:700;margin-top:14px;cursor:pointer}
 a{color:#5b45e0}
 .tip{color:#6a6590;font-size:14px}
-#vista{overflow-x:auto}
+#vista{overflow-x:auto}#vista:empty{display:none}
 .hoja{background:#fff;margin:0 auto 16px;box-sizing:border-box;padding:12mm;box-shadow:0 2px 12px #0002;overflow:hidden;width:var(--w);height:var(--h)}
 .cab{display:flex;justify-content:space-between;font-size:12px;height:9mm;color:#444}
 .hoja svg{display:block}
@@ -24,11 +24,13 @@ a{color:#5b45e0}
  .hoja{margin:0;box-shadow:none;break-after:page}
  .hoja:last-child{break-after:auto}
 }
+/* Alto para tocarlo con el dedo */
+a[href="/"]{display:inline-block;padding:12px 0}
 </style>
 <style id="papelcss"></style>
 </head>
 <body>
-<div class="panel">
+<main class="panel">
  <p><a href="/">← Todos los cursos</a></p>
  <h1>✍️ Curso de Caligrafía</h1>
  <label for="que">¿Qué quieres practicar?</label>
@@ -40,8 +42,8 @@ a{color:#5b45e0}
  <select id="papel"><option value="carta" selected>Carta</option><option value="a4">A4</option></select>
  <button type="button" id="imprimir">🖨️ Imprimir</button>
  <p class="tip">Imprime al <b>100 %</b> (sin "ajustar a la página"). Primero mira el modelo, después repasa la línea gris y al final escribe tú.</p>
-</div>
-<div id="vista"></div>
+</main>
+<div id="vista" role="region" aria-label="Hojas para imprimir" tabindex="0"></div>
 <script>
 const letras=s=>s.split(" ");
 // Cada ejercicio es una línea de modelo. Las letras sueltas se repiten hasta llenarla.
