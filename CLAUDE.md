@@ -1,0 +1,18 @@
+# Curso de Caligrafía: guía para agentes
+
+Las reglas completas están en el `CLAUDE.md` del repositorio de la página principal (`<usuario>.github.io`, del mismo dueño que este). **Léelo antes de cambiar algo.** La hoja de ruta está en `curso_de_ingles/HOJA_DE_RUTA.md`.
+
+## Lo propio de este curso
+
+- Todo está en `index.html`. No usa cuentas ni guarda datos.
+- Las medidas van en milímetros. Después de un cambio revisa la impresión en carta y A4, al 100 %, y que no sobren páginas.
+- La letra Playwrite está en `fuentes/` con su licencia. No borres `LICENCIA-OFL.txt`.
+- Comprueba siempre ñ, tildes, ü, ¿ y ¡.
+- Usa textos propios o con permiso, sin nombres de personas reales.
+
+## Lo mínimo, si no puedes abrir las reglas completas
+
+- Habla en español sencillo. "👨" marca lo que decide el papá.
+- Este repositorio es público: sin claves secretas, contraseñas, nombres, correos ni datos de usuarios.
+- Pregunta antes de cambiar la base de datos, borrar, instalar o publicar. Publica solo lo probado.
+- Si aparece una herramienta nueva e importante, propone un material corto para `aprende/` en la página principal (máximo uno por fase).
