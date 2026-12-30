@@ -11,6 +11,7 @@ Las reglas completas están en el `CLAUDE.md` del repositorio de la página prin
 - La letra Playwrite está en `fuentes/` con su licencia. No borres `LICENCIA-OFL.txt`.
 - Comprueba siempre ñ, tildes, ü, ¿ y ¡.
 - Usa textos propios o con permiso, sin nombres de personas reales.
+- `manual.html` es el manual para quien usa el curso (alumnos y papás); su estilo está en `comun/v1/manual.css` de la página principal. Si cambias un botón, una pantalla o una regla del curso, corrige también el manual. Cabe en dos hojas.
 
 ## Lo mínimo, si no puedes abrir las reglas completas
 
